@@ -1,13 +1,21 @@
 # Deployment
 
-## Streamlit Community Cloud
-1. Push this repository to GitHub.
-2. In Streamlit Community Cloud, create an app from this repository and select `app.py`.
-3. Add `OPENAI_API_KEY` and `OPENAI_MODEL` as app secrets if model-assisted analysis is required.
-4. For durable storage, add a managed PostgreSQL `DATABASE_URL` secret and install the optional driver using `pip install -e ".[postgres]"` (or add `psycopg[binary]` to the deployment requirements).
-5. Deploy and inspect application logs.
+## Render (Blueprint)
+The repository includes a `render.yaml` Blueprint for a free Docker web service.
 
-Do not put secrets in source files or commit a local `.env`. Hosted local filesystems may be ephemeral: do not rely on local SQLite for durable production storage.
+1. Connect your GitHub account to Render and select **New → Blueprint**.
+2. Select `anushkaari28-cloud/skincare` and confirm the Blueprint service.
+3. Wait for the first build and deploy to finish. Render will provide a public `onrender.com` URL.
+4. The dashboard works without an OpenAI key using the local keyword-analysis fallback. To enable model-assisted analysis, add `OPENAI_API_KEY` in the Render service's Environment settings. Keep the key out of GitHub.
+5. If you later add private customer research, restrict access and configure managed PostgreSQL before using persistent storage.
+
+The free web service may spin down after inactivity and take time to wake up. Its local filesystem is ephemeral; do not rely on local SQLite for durable production storage.
+
+## Streamlit Community Cloud
+1. In Streamlit Community Cloud, create an app from this repository and select `app.py`.
+2. Add `OPENAI_API_KEY` and `OPENAI_MODEL` as app secrets if model-assisted analysis is required.
+3. For durable storage, add a managed PostgreSQL `DATABASE_URL` secret and install the optional driver using `pip install -e ".[postgres]"` (or add `psycopg[binary]` to deployment requirements).
+4. Deploy and inspect application logs.
 
 ## Docker
 ```bash
