@@ -3,7 +3,8 @@ import pytest
 from skincare_engine.ingestion import records_from_dataframe
 from skincare_engine.analysis import keyword_analysis, sentiment_counts
 from skincare_engine.opportunities import discover_opportunities
-from skincare_engine.models import FeedbackRecord, FeedbackInsight
+from skincare_engine.models import FeedbackRecord
+from skincare_engine.semantic import similarity_search, cluster_texts
 
 def test_ingestion_preserves_provenance():
     df = pd.DataFrame([{"record_id":"x1","text":"Gentle cleanser works well","source":"review",
@@ -29,13 +30,29 @@ def test_keyword_analysis_grounded_quote():
     assert result.evidence_quote in record.text
     assert "white cast" in result.complaints
 
-def test_opportunities_require_repeated_evidence():
-    records = [FeedbackRecord(record_id=f"x{i}", text="The sunscreen leaves a white cast.") for i in range(2)]
-    insights = [keyword_analysis(r) for r in records]
+def test_opportunities_require_repeated_evidence_and_deduplicate_records():
+    records = [
+        FeedbackRecord(record_id="x1", text="The sunscreen leaves a white cast.", source="review"),
+        FeedbackRecord(record_id="x2", text="The sunscreen leaves a white cast.", source="survey"),
+    ]
+    insights = [keyword_analysis(record) for record in records]
+    # Repeated labels within a single insight must not inflate evidence counts.
+    insights[0].pain_points.append(insights[0].needs[0])
     opportunities = discover_opportunities(records, insights)
     assert opportunities
-    assert all(o.validation_status == "unvalidated" for o in opportunities)
+    target = next(item for item in opportunities if item.desired_characteristics == ["transparent sunscreen finish"])
+    assert target.evidence_count == 2
+    assert target.source_count == 2
+    assert target.validation_status == "unvalidated"
+
+def test_opportunity_not_created_from_one_record():
+    record = FeedbackRecord(record_id="x1", text="This sunscreen leaves a white cast.")
+    assert discover_opportunities([record], [keyword_analysis(record)]) == []
 
 def test_sentiment_counts():
-    records = [FeedbackRecord(record_id="x", text="I hate this greasy moisturiser.")]
-    assert sentiment_counts([keyword_analysis(records[0])]) == {"negative": 1}
+    record = FeedbackRecord(record_id="x", text="I hate this greasy moisturiser.")
+    assert sentiment_counts([keyword_analysis(record)]) == {"negative": 1}
+
+def test_semantic_helpers_handle_empty_vocabulary():
+    assert similarity_search("the and", ["the and", "a an"]) == []
+    assert cluster_texts(["the and", "a an"]) == [0, 0]
