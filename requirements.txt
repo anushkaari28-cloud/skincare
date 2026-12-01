@@ -6,3 +6,4 @@ python-dotenv>=1.0,<2
 scikit-learn>=1.4,<2
 sqlalchemy>=2.0,<3
 plotly>=5.20,<7
+# For PostgreSQL deployments, install: pip install "psycopg[binary]>=3.1,<4"
