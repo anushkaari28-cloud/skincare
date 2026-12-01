@@ -69,7 +69,7 @@ def test_smart_ingestion_detects_common_feedback_column():
 def test_unstructured_text_segmentation_keeps_customer_quotes():
     from skincare_engine.smart_ingestion import structure_unstructured_text
     frame, method = structure_unstructured_text(
-        "Customer one: I need a gentle cleanser for sensitive skin.\\n\\nCustomer two: This sunscreen leaves a white cast.",
+        "Customer one: I need a gentle cleanser for sensitive skin.\n\nCustomer two: This sunscreen leaves a white cast.",
         "interviews.txt", use_openai=False)
     assert len(frame) == 2
     assert frame.iloc[0]["source_file"] == "interviews.txt"
