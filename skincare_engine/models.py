@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 from typing import Literal
-from pydantic import BaseModel, Field, HttpUrl, field_validator
+from pydantic import BaseModel, Field, field_validator
 
 Source = Literal["review", "reddit", "survey", "interview", "csv", "other"]
 
@@ -52,3 +52,8 @@ class ProductOpportunity(BaseModel):
     confidence: Literal["low", "medium", "high"]
     validation_status: Literal["unvalidated"] = "unvalidated"
     priority_score: float = Field(ge=0, le=100)
+    evidence_count: int = Field(ge=0)
+    source_count: int = Field(ge=0)
+    source_mix: list[str] = Field(default_factory=list)
+    first_seen: datetime | None = None
+    last_seen: datetime | None = None
