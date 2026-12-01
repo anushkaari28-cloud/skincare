@@ -56,3 +56,27 @@ def test_sentiment_counts():
 def test_semantic_helpers_handle_empty_vocabulary():
     assert similarity_search("the and", ["the and", "a an"]) == []
     assert cluster_texts(["the and", "a an"]) == [0, 0]
+
+
+def test_smart_ingestion_detects_common_feedback_column():
+    from skincare_engine.smart_ingestion import records_from_dataframe
+    frame = pd.DataFrame([{"Review": "This moisturiser feels lightweight and hydrating.", "Product": "Moisturiser"}])
+    records = records_from_dataframe(frame)
+    assert len(records) == 1
+    assert "lightweight" in records[0].text
+    assert records[0].product_category == "Moisturiser"
+
+def test_unstructured_text_segmentation_keeps_customer_quotes():
+    from skincare_engine.smart_ingestion import structure_unstructured_text
+    frame, method = structure_unstructured_text(
+        "Customer one: I need a gentle cleanser for sensitive skin.\\n\\nCustomer two: This sunscreen leaves a white cast.",
+        "interviews.txt", use_openai=False)
+    assert len(frame) == 2
+    assert frame.iloc[0]["source_file"] == "interviews.txt"
+    assert frame.iloc[0]["review_required"] is True
+    assert "paragraph" in method
+
+def test_unknown_file_type_is_rejected():
+    from skincare_engine.smart_ingestion import extract_file
+    with pytest.raises(ValueError):
+        extract_file("feedback.zip", b"not a supported file")
