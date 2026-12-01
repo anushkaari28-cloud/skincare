@@ -23,40 +23,83 @@ st.set_page_config(
 )
 
 st.markdown("""
+
 <style>
-@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap');
-:root { --ink:#26352f; --muted:#738078; --sage:#718879; --sage-dark:#50695a; --sage-pale:#eaf0e9; --rose:#d9a9a2; --cream:#f7f6f1; --card:#ffffff; --line:#e8e9e2; }
-html, body, [class*="css"] { font-family:'DM Sans',sans-serif; }
-.stApp { background:var(--cream); color:var(--ink); }
-[data-testid="stHeader"] { background:rgba(247,246,241,.88); }
-.block-container { padding-top:2rem; padding-bottom:3rem; max-width:1440px; }
-h1,h2,h3 { color:var(--ink); }
-h1 { font-family:'Playfair Display',serif !important; font-size:2.65rem !important; letter-spacing:-.7px; }
-h2 { font-size:1.45rem !important; font-weight:700 !important; }
-h3 { font-size:1.08rem !important; font-weight:700 !important; }
-p, label, .stCaption { color:var(--muted); }
-[data-testid="stSidebar"] { background:#f0f1eb; border-right:1px solid var(--line); }
-[data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3 { font-family:'Playfair Display',serif; }
-div[data-testid="stMetric"] { background:var(--card); border:1px solid var(--line); padding:18px 20px; border-radius:16px; box-shadow:0 4px 18px rgba(38,53,47,.035); }
-div[data-testid="stMetric"] label { color:var(--muted); font-size:.83rem; }
-div[data-testid="stMetric"] [data-testid="stMetricValue"] { color:var(--ink); font-size:2rem; font-weight:700; }
-.stButton>button, .stDownloadButton>button { border-radius:10px; border:1px solid #cbd5ca; background:var(--sage-dark); color:white; font-weight:600; padding:.55rem 1rem; }
-.stButton>button:hover, .stDownloadButton>button:hover { background:#405849; color:white; border-color:#405849; }
-.stTextInput input, .stSelectbox div[data-baseweb="select"] { border-radius:10px; }
-[data-testid="stExpander"] { background:white; border:1px solid var(--line); border-radius:14px; }
-[data-testid="stDataFrame"] { border:1px solid var(--line); border-radius:12px; overflow:hidden; }
-hr { border-color:var(--line); }
-.hero { background:linear-gradient(115deg,#e9eee6 0%,#f8eee9 100%); border:1px solid #e4e8df; border-radius:22px; padding:30px 34px; margin-bottom:24px; }
-.eyebrow { text-transform:uppercase; letter-spacing:2px; color:var(--sage-dark); font-size:.72rem; font-weight:700; margin-bottom:9px; }
-.hero-copy { color:#637168; font-size:1rem; max-width:740px; line-height:1.65; }
-.hero-tag { display:inline-block; margin-top:14px; padding:7px 12px; border-radius:30px; background:rgba(255,255,255,.7); color:var(--sage-dark); font-size:.78rem; font-weight:600; }
-.section-kicker { color:var(--sage-dark); font-size:.72rem; letter-spacing:1.7px; text-transform:uppercase; font-weight:700; margin:10px 0 4px; }
-.insight-card { background:white; border:1px solid var(--line); border-radius:15px; padding:16px 18px; min-height:112px; }
-.insight-card .label { color:var(--muted); font-size:.78rem; margin-bottom:8px; }
-.insight-card .value { color:var(--ink); font-size:1.2rem; font-weight:700; }
-.note { background:#edf2ed; border-left:4px solid var(--sage); padding:12px 15px; border-radius:8px; color:#526458; font-size:.88rem; }
-.small-muted { color:var(--muted); font-size:.8rem; }
+:root {
+  --ink:#202c26; --muted:#536159; --sage:#526d5b; --sage-pale:#e8eee7;
+  --cream:#f7f6f1; --card:#ffffff; --line:#d5dbd2;
+}
+.stApp, .stApp p, .stApp label, .stApp span, .stApp li,
+.stApp [data-testid="stMarkdownContainer"] { color:#26352f; }
+.stApp { background:#f7f6f1 !important; }
+h1, h2, h3, h4, h5, h6,
+[data-testid="stSidebar"] h1, [data-testid="stSidebar"] h2,
+[data-testid="stSidebar"] h3, [data-testid="stSidebar"] p,
+[data-testid="stSidebar"] label,
+[data-testid="stSidebar"] [data-testid="stMarkdownContainer"] {
+  color:#202c26 !important;
+}
+[data-testid="stSidebar"] {
+  background:#edf0e9 !important;
+  border-right:1px solid #d5dbd2 !important;
+}
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] {
+  background:#ffffff !important;
+  border:1px dashed #8da092 !important;
+  border-radius:12px !important;
+}
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] * {
+  color:#26352f !important;
+}
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button {
+  background:#526d5b !important;
+  color:#ffffff !important;
+  border:1px solid #526d5b !important;
+}
+[data-testid="stSidebar"] [data-testid="stFileUploaderDropzone"] button * {
+  color:#ffffff !important;
+}
+[data-testid="stSidebar"] [data-testid="stToggle"] label,
+[data-testid="stSidebar"] [data-testid="stCaptionContainer"],
+[data-testid="stSidebar"] .stCaption {
+  color:#405047 !important;
+}
+.hero {
+  background:linear-gradient(115deg,#e7eee5 0%,#f6e9e5 100%) !important;
+  border:1px solid #d8e0d6 !important;
+}
+.hero h1 { color:#202c26 !important; }
+.hero-copy { color:#45564b !important; }
+.eyebrow, .section-kicker { color:#405e4a !important; }
+.hero-tag { color:#405e4a !important; background:#ffffff !important; }
+.insight-card, [data-testid="stMetric"], [data-testid="stExpander"] {
+  background:#ffffff !important;
+  border-color:#d9dfd7 !important;
+}
+.insight-card .label, .small-muted { color:#536159 !important; }
+.insight-card .value { color:#202c26 !important; }
+div[data-testid="stMetric"] label,
+div[data-testid="stMetric"] [data-testid="stMetricValue"] {
+  color:#202c26 !important;
+}
+.stCaption, [data-testid="stCaptionContainer"], .stApp small {
+  color:#536159 !important;
+}
+.stTextInput input, .stTextArea textarea {
+  color:#202c26 !important; background:#ffffff !important;
+}
+.stButton>button, .stDownloadButton>button {
+  background:#526d5b !important; color:#ffffff !important;
+  border:1px solid #526d5b !important;
+}
+.stButton>button *, .stDownloadButton>button * { color:#ffffff !important; }
+[data-testid="stDataFrame"] { background:#ffffff !important; }
+.note {
+  background:#e8eee7 !important; color:#34483b !important;
+  border-left-color:#526d5b !important;
+}
 </style>
+
 """, unsafe_allow_html=True)
 
 sample = Path("data/sample_feedback.csv")
