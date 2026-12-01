@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: skincare-customer-research
+    runtime: docker
+    plan: free
+    autoDeploy: true
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /_stcore/health
+    envVars:
+      - key: OPENAI_MODEL
+        value: gpt-4.1-mini
