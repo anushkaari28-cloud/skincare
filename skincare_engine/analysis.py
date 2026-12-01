@@ -25,8 +25,7 @@ THEMES = {
 }
 
 def _matches(text: str, terms: list[str]) -> bool:
-    t = text.lower()
-    return any(term in t for term in terms)
+    return any(term in text.lower() for term in terms)
 
 def keyword_analysis(record: FeedbackRecord) -> FeedbackInsight:
     text = record.text.lower()
@@ -35,7 +34,6 @@ def keyword_analysis(record: FeedbackRecord) -> FeedbackInsight:
     positive = any(w in text for w in ["love", "great", "works well", "helped", "excellent"])
     negative = bool(complaints) or any(w in text for w in ["hate", "disappointed", "doesn't work", "waste"])
     sentiment = "mixed" if positive and negative else "negative" if negative else "positive" if positive else "neutral"
-    needs = []
     mapping = {"irritation":"gentle, low-irritation formulation", "dryness":"long-lasting hydration",
                "price":"accessible pricing", "texture":"lightweight, comfortable texture",
                "white cast":"transparent sunscreen finish", "breakouts":"non-comedogenic acne support",
@@ -52,28 +50,32 @@ def analyse_record(record: FeedbackRecord, use_openai: bool = True) -> FeedbackI
         try:
             from openai import OpenAI
             client = OpenAI()
-            prompt = ("Analyse this customer feedback. Return only claims grounded in the text. "
-                      "Use concise lists. Do not infer demographics or medical diagnoses. "
-                      "The evidence_quote must be an exact substring. Feedback:\n" + record.text)
+            prompt = (
+                "Analyse the customer feedback below and return JSON matching the insight schema. "
+                "Use only claims supported by the text. Use concise lists; do not infer demographics, "
+                "skin type, diagnoses, efficacy, or causes unless explicitly stated. "
+                "evidence_quote must be an exact substring copied from the feedback. "
+                "Do not invent buying motivations or trends. Feedback:\n" + record.text
+            )
             response = client.chat.completions.create(
                 model=os.getenv("OPENAI_MODEL", "gpt-4.1-mini"),
-                messages=[{"role":"system","content":"You are a rigorous customer research analyst."},
+                messages=[{"role":"system","content":"You are a rigorous customer research analyst. Separate observation from inference."},
                           {"role":"user","content":prompt}],
                 response_format={"type":"json_object"}, temperature=0)
             data = json.loads(response.choices[0].message.content or "{}")
             data["record_id"] = record.record_id
             data["analysis_method"] = "openai"
             insight = FeedbackInsight.model_validate(data)
-            if insight.evidence_quote and insight.evidence_quote not in record.text:
+            if not insight.evidence_quote or insight.evidence_quote not in record.text:
                 insight.evidence_quote = record.text[:280]
             return insight
         except Exception:
-            # A failed external call must not prevent local research from working.
+            # Local analysis remains available if the external service is unavailable.
             pass
     return keyword_analysis(record)
 
 def analyse_records(records: list[FeedbackRecord], use_openai: bool = True) -> list[FeedbackInsight]:
-    return [analyse_record(r, use_openai=use_openai) for r in records]
+    return [analyse_record(record, use_openai=use_openai) for record in records]
 
 def sentiment_counts(insights: list[FeedbackInsight]) -> dict[str, int]:
-    return dict(Counter(i.sentiment for i in insights))
+    return dict(Counter(insight.sentiment for insight in insights))
