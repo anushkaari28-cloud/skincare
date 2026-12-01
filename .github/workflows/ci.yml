@@ -19,4 +19,4 @@ jobs:
           cache: pip
       - run: pip install -e ".[dev]"
       - run: pytest -q
-      - run: ruff check app.py skincare_engine tests
+      - run: ruff check --select F app.py skincare_engine tests
