@@ -73,7 +73,7 @@ def test_unstructured_text_segmentation_keeps_customer_quotes():
         "interviews.txt", use_openai=False)
     assert len(frame) == 2
     assert frame.iloc[0]["source_file"] == "interviews.txt"
-    assert frame.iloc[0]["review_required"] is True
+    assert bool(frame.iloc[0]["review_required"])
     assert "paragraph" in method
 
 def test_unknown_file_type_is_rejected():
