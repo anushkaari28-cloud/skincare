@@ -1,7 +1,7 @@
 """Optional SQLAlchemy persistence; SQLite by default, PostgreSQL via DATABASE_URL."""
 import os
-from datetime import datetime, timezone
-from sqlalchemy import Boolean, DateTime, JSON, String, Text, create_engine, select
+from datetime import datetime
+from sqlalchemy import Boolean, DateTime, String, Text, create_engine, select
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, sessionmaker
 from .models import FeedbackRecord
 
@@ -47,7 +47,7 @@ def load_feedback(database_url: str | None = None) -> list[FeedbackRecord]:
     factory = make_session_factory(database_url)
     with factory() as session:
         rows = session.scalars(select(FeedbackRow).order_by(FeedbackRow.collected_at)).all()
-        return [FeedbackRecord(record_id=r.record_id, text=r.text, source=r.source,
-            source_url=r.source_url, collected_at=r.collected_at,
-            product_category=r.product_category, language=r.language,
-            is_synthetic=r.is_synthetic) for r in rows]
+        return [FeedbackRecord(record_id=row.record_id, text=row.text, source=row.source,
+            source_url=row.source_url, collected_at=row.collected_at,
+            product_category=row.product_category, language=row.language,
+            is_synthetic=row.is_synthetic) for row in rows]
