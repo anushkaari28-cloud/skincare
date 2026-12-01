@@ -8,6 +8,7 @@ from dotenv import load_dotenv
 
 from skincare_engine.analysis import analyse_records, sentiment_counts
 from skincare_engine.ingestion import load_csv, records_from_dataframe
+from skincare_engine.smart_ingestion import prepare_uploaded_file
 from skincare_engine.opportunities import discover_opportunities
 from skincare_engine.reporting import build_markdown_report
 from skincare_engine.semantic import cluster_texts, similarity_search
@@ -109,7 +110,7 @@ with st.sidebar:
     st.caption("CUSTOMER INTELLIGENCE STUDIO")
     st.divider()
     st.markdown("### Research workspace")
-    uploaded = st.file_uploader("Import customer feedback", type=["csv"], help="Upload an authorised CSV export. Required column: text.")
+    uploaded_files = st.file_uploader("Upload raw customer feedback", type=["csv", "xlsx", "xls", "pdf", "docx", "txt"], accept_multiple_files=True, help="Upload reviews, survey exports, interview documents or text files. SkinScope will extract and organise the feedback.")
     use_ai = st.toggle("AI-powered analysis", value=bool(os.getenv("OPENAI_API_KEY")))
     include_saved = st.toggle("Include saved feedback", value=False)
     persist_upload = st.toggle("Save uploaded feedback", value=False)
@@ -119,12 +120,29 @@ with st.sidebar:
     st.caption("Maximum upload size is controlled by MAX_UPLOAD_MB.")
 
 try:
-    if uploaded:
+    if uploaded_files:
         max_upload_mb = int(os.getenv("MAX_UPLOAD_MB", "20"))
-        if uploaded.size > max_upload_mb * 1024 * 1024:
-            st.error(f"Upload exceeds the configured {max_upload_mb} MB limit.")
-            st.stop()
-        records = records_from_dataframe(pd.read_csv(uploaded))
+        prepared_frames = []
+        for uploaded_file in uploaded_files:
+            if uploaded_file.size > max_upload_mb * 1024 * 1024:
+                st.error(f"{uploaded_file.name} exceeds the configured {max_upload_mb} MB limit.")
+                st.stop()
+            frame, method = prepare_uploaded_file(uploaded_file.name, uploaded_file.getvalue(), use_openai=use_ai)
+            if not frame.empty:
+                prepared_frames.append(frame)
+        extracted = pd.concat(prepared_frames, ignore_index=True) if prepared_frames else pd.DataFrame()
+        if not extracted.empty:
+            st.markdown("### Review extracted customer feedback")
+            st.caption("Check the extracted text, source and product category. Correct or remove anything inaccurate before analysis. Nothing is saved automatically.")
+            edited = st.data_editor(extracted, use_container_width=True, hide_index=True, num_rows="dynamic",
+                                    column_config={"text": st.column_config.TextColumn("Customer feedback", width="large"),
+                                                   "review_required": st.column_config.CheckboxColumn("Needs review")},
+                                    disabled=["source_file", "extraction_status"], key="feedback_review_editor")
+            edited = edited[edited["text"].fillna("").astype(str).str.strip().str.len() >= 3].copy()
+            records = records_from_dataframe(edited)
+            st.caption(f"{len(records)} feedback records ready for analysis across {len(uploaded_files)} uploaded file(s).")
+        else:
+            records = []
     elif sample.exists():
         records = load_csv(sample)
     else:
@@ -135,7 +153,7 @@ try:
         known = {record.record_id for record in records}
         records.extend(record for record in saved if record.record_id not in known)
 
-    if uploaded and persist_upload and st.sidebar.button("Save records to database"):
+    if uploaded_files and persist_upload and st.sidebar.button("Save reviewed records to database"):
         real_records = [record for record in records if not record.is_synthetic]
         inserted = save_feedback(real_records)
         st.sidebar.success(f"Saved {inserted} new records.")
@@ -157,7 +175,7 @@ st.markdown("""
 """, unsafe_allow_html=True)
 
 if uploaded:
-    st.markdown('<div class="note">Your uploaded dataset is being analysed. Review the source records and evidence before acting on any insight.</div>', unsafe_allow_html=True)
+    st.markdown('<div class="note">Your uploaded files have been extracted and organised. Review the editable records above; analysis uses the reviewed version.</div>', unsafe_allow_html=True)
 elif synthetic_count:
     st.info("You are viewing clearly labelled synthetic demonstration feedback. Upload your own authorised data to begin customer research.")
 
