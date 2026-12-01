@@ -1,19 +1,18 @@
 # AI Skincare Customer Research Engine
 
-A portfolio-grade research platform that turns skincare reviews, survey responses, interview transcripts and permitted community feedback into evidence-linked customer insights and product opportunity hypotheses.
+A portfolio-grade platform that turns authorised skincare reviews, survey responses, interview transcripts and community feedback into evidence-linked customer insights and product opportunity hypotheses.
 
-> **Evidence integrity:** synthetic demo records are labelled as synthetic. AI-generated classifications and hypotheses are never represented as customer statements or commercial validation.
-
-## Features
-- CSV ingestion with source, URL, collection date and record ID provenance
-- Text cleaning, duplicate checks and Pydantic validation
-- OpenAI structured feedback analysis (optional; local keyword fallback works without a key)
-- Pain points, needs, motivations, triggers, complaints, desired attributes, objections and categories
-- Evidence-linked opportunity hypotheses with validation recommendations
-- TF-IDF semantic similarity and clustering (optional dependencies)
-- Streamlit dashboard, feedback search and downloadable CSV/Markdown reports
-- PostgreSQL-ready SQLAlchemy storage configuration; SQLite is the zero-config default
-- Automated tests and GitHub Actions
+## Capabilities
+- CSV ingestion with record IDs, source provenance, URLs and collection dates
+- Validated feedback records and duplicate-ID handling
+- OpenAI-assisted structured analysis with a local keyword fallback
+- Pain points, unmet needs, motivations, buying triggers, objections and desired attributes
+- Evidence-linked product opportunity hypotheses with source diversity and validation plans
+- Monthly theme counts and conservative momentum labels
+- TF-IDF semantic search and feedback clustering
+- Streamlit dashboard with research visualisations and CSV/Markdown exports
+- Optional SQLAlchemy persistence (SQLite default; PostgreSQL-ready)
+- Docker configuration, deployment guidance and GitHub Actions tests
 
 ## Quick start
 ```bash
@@ -25,54 +24,54 @@ cp .env.example .env
 streamlit run app.py
 ```
 
-Add your OpenAI key to `.env` to enable model-assisted analysis:
+Add an OpenAI key to `.env` to enable model-assisted analysis:
 ```env
 OPENAI_API_KEY=your_key
 OPENAI_MODEL=gpt-4.1-mini
 ```
 Never commit `.env` or real customer data.
 
-## Use your own feedback
-Upload a CSV in the dashboard or use `data/sample_feedback.csv`. Required column: `text`. Recommended columns: `record_id, source, source_url, collected_at, product_category, language`. The ingestion layer preserves provenance and rejects blank feedback. See [docs/INGESTION.md](docs/INGESTION.md).
+## Input data
+Upload a CSV in the dashboard. Required column: `text`. Recommended columns: `record_id, source, source_url, collected_at, product_category, language, is_synthetic`. Accepted source values are review, reddit, survey, interview, csv and other. See [docs/INGESTION.md](docs/INGESTION.md).
+
+The included sample data is synthetic and intended only to demonstrate application behaviour. Do not cite it as actual customer research.
+
+## Persistence
+Saving is opt-in in the dashboard. Set `DATABASE_URL` to a SQLAlchemy connection string to choose a database; otherwise the optional storage service uses local SQLite. Local disk may be ephemeral on hosted platforms. For production, use managed PostgreSQL with a compatible driver and appropriate access controls.
 
 ## Run tests
 ```bash
 pytest
 ```
 
+## Docker
+```bash
+docker build -t skincare-research .
+docker run --rm -p 8501:8501 --env-file .env skincare-research
+```
+
 ## Architecture
 ```text
-CSV / surveys / transcripts / permitted API exports
-                 |
-           ingestion + validation
-                 |
-        normalised feedback records
-                 |
-    AI analysis (or transparent local fallback)
-                 |
- insights + evidence IDs + hypotheses
-        |                    |
- semantic search       opportunity engine
-        |                    |
-        +---- Streamlit dashboard ----+
-                 |
-       CSV / Markdown research export
+Authorised CSV exports
+        |
+Ingestion + validation + provenance
+        |
+AI analysis / transparent local fallback
+        |
+Insights + evidence IDs + theme trends
+        |
+Opportunity hypotheses + validation plans
+        |
+Streamlit dashboard + CSV / Markdown reports
+        |
+Optional SQLAlchemy persistence
 ```
-See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) and [docs/SECURITY.md](docs/SECURITY.md).
+See [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md), [docs/SECURITY.md](docs/SECURITY.md) and [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
-## Data collection and responsible use
-Only ingest data you are authorised to process. Respect platform terms, API permissions, rate limits, consent, retention policies and applicable privacy law. Do not scrape behind login walls, bypass controls, or upload sensitive personal data. Reddit ingestion is intentionally designed around authorised exports/API integrations rather than scraping.
+## Responsible use and limitations
+Only process data you are authorised to use. Respect platform terms, API permissions, consent, retention requirements and applicable privacy law. Reddit ingestion is based on authorised exports/API access; this project does not bypass access controls or scrape behind login walls.
 
-## Limitations
-Sentiment and themes are estimates, not objective truth. Keyword fallback is deliberately simple. Embedding similarity is TF-IDF based locally; production vector search can be added behind the embedding interface. Opportunity scores prioritise research hypotheses, not revenue forecasts or validated market demand. This is a research aid, not medical advice.
+Sentiment and themes are estimates, not objective truth. Trend direction is descriptive and requires multiple observed periods. Opportunity scores are within-dataset research prioritisation signals, not market size, revenue forecasts or validated demand. AI analysis can be wrong and should be reviewed by a human. This tool is not medical advice.
 
-## Roadmap
-1. Ingestion and validation
-2. Evidence-grounded AI analysis
-3. Similarity and clustering
-4. Opportunity discovery
-5. Dashboard and report export
-6. PostgreSQL deployment and authorised source connectors
-
-## License
+## Licence
 MIT. See [LICENSE](LICENSE).
