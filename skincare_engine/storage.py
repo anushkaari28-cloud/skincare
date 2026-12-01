@@ -20,7 +20,7 @@ class FeedbackRow(Base):
     is_synthetic: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
 
 def make_session_factory(database_url: str | None = None):
-    url = database_url or os.getenv("DATABASE_URL", "sqlite:///./skincare_research.db")
+    url = database_url or os.getenv("DATABASE_URL") or "sqlite:///./skincare_research.db"
     kwargs = {"check_same_thread": False} if url.startswith("sqlite") else {}
     engine = create_engine(url, pool_pre_ping=True, connect_args=kwargs)
     Base.metadata.create_all(engine)
