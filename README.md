@@ -12,7 +12,7 @@ A portfolio-grade platform that turns authorised skincare reviews, survey respon
 - TF-IDF semantic search and feedback clustering
 - Streamlit dashboard with research visualisations and CSV/Markdown exports
 - Optional SQLAlchemy persistence (SQLite default; PostgreSQL-ready)
-- Docker configuration, deployment guidance and GitHub Actions tests
+- Docker configuration, Render Blueprint deployment, and GitHub Actions tests
 
 ## Quick start
 ```bash
