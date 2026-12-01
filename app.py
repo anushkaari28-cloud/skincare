@@ -174,7 +174,7 @@ st.markdown("""
 </div>
 """, unsafe_allow_html=True)
 
-if uploaded:
+if uploaded_files:
     st.markdown('<div class="note">Your uploaded files have been extracted and organised. Review the editable records above; analysis uses the reviewed version.</div>', unsafe_allow_html=True)
 elif synthetic_count:
     st.info("You are viewing clearly labelled synthetic demonstration feedback. Upload your own authorised data to begin customer research.")
