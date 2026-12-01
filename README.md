@@ -3,6 +3,9 @@
 A portfolio-grade platform that turns authorised skincare reviews, survey responses, interview transcripts and community feedback into evidence-linked customer insights and product opportunity hypotheses.
 
 ## Capabilities
+- Multi-file ingestion for CSV, Excel, PDF, Word and TXT customer feedback
+- AI-assisted extraction of verbatim customer comments from unstructured documents, with a local paragraph-based fallback
+- Editable human-review queue before analysis; source-file provenance retained
 - CSV ingestion with record IDs, source provenance, URLs and collection dates
 - Validated feedback records and duplicate-ID handling
 - OpenAI-assisted structured analysis with a local keyword fallback
@@ -32,7 +35,7 @@ OPENAI_MODEL=gpt-4.1-mini
 Never commit `.env` or real customer data.
 
 ## Input data
-Upload a CSV in the dashboard. Required column: `text`. Recommended columns: `record_id, source, source_url, collected_at, product_category, language, is_synthetic`. Accepted source values are review, reddit, survey, interview, csv and other. See [docs/INGESTION.md](docs/INGESTION.md).
+Upload one or more CSV, XLSX, PDF, DOCX or TXT files in the dashboard. For tabular data, SkinScope detects common feedback column names (such as `text`, `feedback`, `review`, `comment` and `response`). For documents, it extracts text and uses AI to identify verbatim customer feedback units when an API key is configured; otherwise it segments paragraphs and lists. Review and edit extracted records before analysis. Source file names are retained. See [docs/INGESTION.md](docs/INGESTION.md).
 
 The included sample data is synthetic and intended only to demonstrate application behaviour. Do not cite it as actual customer research.
 
